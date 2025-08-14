@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ProductivityFlow — Single File</title>
+
+  <!-- Google Font (inter-like) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: hsl(220 12% 98%);
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #6366f1;
+      --accent-600: #4f46e5;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 6px 20px rgba(15,23,42,0.08);
+      --radius: 14px;
+      --maxw: 1100px;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Wallpaper overlay */
+    body.wallpaper {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+    }
+    body.wallpaper::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.16);
+      pointer-events:none;
+      mix-blend-mode:multiply;
+    }
+
+    .app {
+      max-width: var(--maxw);
+      margin: 36px auto;
+      padding: 28px;
+      display: grid;
+      
+      gap: 32px;
+      align-items: start;
+      transition: all 0.3s;
+    }
+
+    /* Header / Navbar */
+    .navbar {
+      grid-column: 1 / -1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 6px;
+    }
+    .brand {
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .brand .logo {
+      width:40px;height:40px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-600));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+      box-shadow: var(--shadow);
+      flex-shrink:0;
+    }
+    .brand h1{margin:0;font-size:18px}
+    .brand p{margin:0;color:var(--muted);font-size:13px}
+
+    .nav-actions{display:flex;gap:8px;align-items:center}
+    .btn {
+      background:var(--card);
+      border:1px solid rgba(15,23,42,0.05);
+      padding:8px 12px;border-radius:10px;cursor:pointer;
+      box-shadow: var(--shadow);
+      display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:13px;
+    }
+    .btn.primary {
+      background:linear-gradient(180deg,var(--accent),var(--accent-600));
+      color:white;border:none;
+    }
+    .icon {
+      width:18px;height:18px;display:inline-block;vertical-align:middle;
+    }
+
+    /* Left column */
+    .left-col {
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15,23,42,0.04);
+    }
+    .card h2{margin:0 0 8px 0;font-size:16px}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* Timeline */
+    .timeline{
+      display:flex;flex-direction:column; gap:12px;
+    }
+    .timeline-item{
+      display:flex;gap:12px;align-items:flex-start;
+    }
+    .timeline-dot{
+      width:12px;height:12px;border-radius:999px;background:linear-gradient(180deg,var(--accent),var(--accent-600));
+      box-shadow: 0 4px 12px rgba(99,102,241,0.24);
+      flex-shrink:0;margin-top:6px;
+    }
+    .timeline-body{
+      background:linear-gradient(180deg,rgba(99,102,241,0.04),transparent);
+      border-radius:10px;padding:10px 12px;width:100%;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .timeline-left{
+      display:flex;flex-direction:column;gap:4px;
+    }
+    .timeline-meta{font-size:12px;color:var(--muted)}
+
+    /* Right column */
+    .right-col{
+      display:flex;flex-direction:column;gap:18px;
+      position:relative;
+    }
+
+    /* Todo */
+    .todo-list{display:flex;flex-direction:column;gap:8px}
+    .todo-input{
+      display:flex;gap:8px;
+    }
+    .todo-input input{
+      flex:1;padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);
+      outline:none;font-size:14px;
+    }
+    .task{
+      display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.04);
+    }
+    .task .left{display:flex;gap:10px;align-items:center}
+    .task .title{font-weight:600}
+    .task .small{font-size:12px;color:var(--muted)}
+
+    /* Workout tracker */
+    .workout-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .workout-card{padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(99,102,241,0.04),transparent)}
+    .rep-input{display:flex;gap:8px;align-items:center}
+
+    /* Wallpaper button */
+    .wallpaper-btn{
+      position:fixed;right:18px;top:50%;transform:translateY(-50%);
+      background:var(--card);border-radius:12px;padding:10px;box-shadow:var(--shadow);z-index:9999;
+    }
+    .wallpaper-btn input{display:none}
+    .wallpaper-preview{width:36px;height:36px;border-radius:8px;overflow:hidden}
+
+    /* Responsive */
+    @media (max-width:1000px){
+      .app {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 0;
+      }
+      .left-col, .right-col {
+        gap: 24px;
+      }
+      .right-col {
+        order: 2;
+        margin-top: 0;
+      }
+      .left-col {
+        order: 1;
+        margin-bottom: 0;
+      }
+      .card {
+        margin-bottom: 24px;
+      }
+    }
+
+    @media (max-width:600px){
+      .app {
+        padding: 4px;
+        max-width: 100vw;
+      }
+      .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .brand h1 {
+        font-size: 16px;
+      }
+      .card {
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .workout-grid {
+        grid-template-columns: 1fr;
+      }
+      .wallpaper-btn {
+        right: 8px;
+        top: auto;
+        bottom: 12px;
+        transform: none;
+      }
+    }
+
+    /* small helpers */
+    .flex{display:flex;gap:8px;align-items:center}
+    .stretch{flex:1}
+    .small-muted{font-size:12px;color:var(--muted)}
+    .center{display:flex;align-items:center;justify-content:center}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="navbar">
+      <div class="brand">
+        <div class="logo">PF</div>
+        <div>
+          <h1>ProductivityFlow</h1>
+          <p class="muted">Focus • Plan • Execute</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <div class="small-muted">Good morning, User</div>
+        <button class="btn" id="darkToggle" title="toggle theme">
+          <!-- Sun icon -->
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 3v2M12 19v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            <circle cx="12" cy="12" r="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
+          </svg>
+        </button>
+        <button class="btn primary" id="newTaskBtn">+ New Task</button>
+        <button class="btn primary" id="editTimelineBtn">Edit Timeline</button>
+        <label class="btn primary" title="Upload wallpaper" style="margin:0;cursor:pointer;">
+          <input id="wallpaperInput" type="file" accept="image/*" style="display:none;" />
+          <span style="display:flex;align-items:center;gap:4px;">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M7 10l3 3 4-4 5 5" /></svg>
+            Wallpaper
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Wallpaper image section -->
+    <div id="wallpaperSection" style="width:100%;max-width:var(--maxw);margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center;">
+      <img id="wallpaperImg" src="" alt="Wallpaper" style="max-width:100%;max-height:220px;border-radius:16px;box-shadow:var(--shadow);display:none;object-fit:cover;" />
+    </div>
+
+    <div class="left-col">
+      <!-- Timeline card -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h2>Daily Timeline</h2>
+            <div class="muted">Your schedule for today</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="small-muted" id="todayDate"></div>
+          </div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <!-- JS will populate -->
+        </div>
+      </div>
+
+      <!-- Workout Tracker -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <h2>Workout Tracker</h2>
+            <div class="muted">Log exercises & reps</div>
+          </div>
+          <div class="small-muted">Quick log</div>
+        </div>
+
+        <div style="margin-top:12px" id="workoutArea">
+          <div class="workout-grid" id="exercisesList">
+            <!-- exercises -->
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <input id="exerciseName" placeholder="Exercise name (e.g., Squats)" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)" />
+            <input id="exerciseReps" type="number" min="1" placeholder="Reps" style="width:90px;padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)" />
+            <button class="btn primary" id="addExerciseBtn">Add</button>
+          </div>
+
+          <div style="margin-top:12px" id="workoutLog">
+            <h3 style="margin:0 0 8px 0;font-size:14px">Recent logs</h3>
+            <div id="logsList" class="small-muted">No logs yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <!-- Todos -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <h2>To-do</h2>
+            <div class="muted">Tasks & quick notes</div>
+          </div>
+          <div class="small-muted" id="todoCount">0</div>
+        </div>
+
+        <div style="margin-top:12px" class="todo-list">
+          <div class="todo-input">
+            <input id="newTaskInput" placeholder="Add a new task..." />
+            <button class="btn primary" id="addTaskBtn">Add</button>
+          </div>
+          <div id="tasksContainer" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+            <!-- tasks go here -->
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+            <div class="small-muted">Saved to localStorage</div>
+            <button class="btn" id="clearTasksBtn">Clear all</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Insights / Tips -->
+      <div class="card">
+        <h2>Quick Insights</h2>
+        <div class="muted" style="margin-top:8px">
+          - Use the wallpaper button to personalize. <br>
+          - Tasks, wallpaper, and workout logs persist locally. <br>
+          - Click a timeline item to mark complete.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ...existing code... -->
+
+  <script>
+    /* ---------- Utilities ---------- */
+    const qs = (s, el=document) => el.querySelector(s);
+    const qsa = (s, el=document) => Array.from(el.querySelectorAll(s));
+    const todayEl = qs("#todayDate");
+    const tasksContainer = qs("#tasksContainer");
+    const todoCount = qs("#todoCount");
+    const newTaskInput = qs("#newTaskInput");
+    const addTaskBtn = qs("#addTaskBtn");
+    const clearTasksBtn = qs("#clearTasksBtn");
+    const newTaskBtn = qs("#newTaskBtn");
+  const wallpaperInput = qs("#wallpaperInput");
+  const wallpaperImg = qs("#wallpaperImg");
+
+    /* ---------- Date ---------- */
+    const now = new Date();
+    const opt = { weekday:'short', month:'short', day:'numeric' };
+    todayEl.textContent = now.toLocaleDateString(undefined,opt);
+
+    /* ---------- TIMELINE Sample Data ---------- */
+    let timeline = [
+      { id: generateId(), time: "06:30", title: "Morning Stretch", note: "10 mins mobility", done:false },
+      { id: generateId(), time: "07:00", title: "Cardio", note: "Run 20 mins", done:false },
+      { id: generateId(), time: "09:00", title: "Work: Standup", note: "15 mins", done:false },
+      { id: generateId(), time: "11:30", title: "Deep Work", note: "Focus block - 90m", done:false },
+      { id: generateId(), time: "15:00", title: "Gym Session", note: "Legs", done:false }
+    ];
+
+    function generateId(){ return 'id_' + Math.random().toString(36).slice(2,9); }
+
+    // --- Timeline Edit Mode ---
+    let timelineEditMode = false;
+    const editTimelineBtn = qs('#editTimelineBtn');
+    editTimelineBtn.onclick = () => {
+      timelineEditMode = !timelineEditMode;
+      renderTimeline();
+      editTimelineBtn.textContent = timelineEditMode ? 'Done Editing' : 'Edit Timeline';
+    };
+
+    function renderTimeline(){
+      const el = qs("#timeline");
+      el.innerHTML = "";
+      timeline.forEach(it => {
+        const item = document.createElement("div");
+        item.className = "timeline-item";
+        if (timelineEditMode) {
+          item.innerHTML = `
+            <div class="timeline-dot" data-id="${it.id}" title="${it.title}"></div>
+            <div class="timeline-body">
+              <div class="timeline-left">
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input type="time" value="${it.time}" style="width:90px;" data-id="${it.id}" class="edit-time" />
+                  <input type="text" value="${escapeHtml(it.title)}" style="font-size:15px;width:120px;" data-id="${it.id}" class="edit-title" />
+                </div>
+                <input type="text" value="${escapeHtml(it.note)}" style="font-size:13px;width:180px;margin-top:4px;" data-id="${it.id}" class="edit-note" />
+              </div>
+              <div>
+                <button class="btn" data-action="del-timeline" data-id="${it.id}">Delete</button>
+              </div>
+            </div>
+          `;
+        } else {
+          item.innerHTML = `
+            <div class="timeline-dot" data-id="${it.id}" title="${it.title}"></div>
+            <div class="timeline-body">
+              <div class="timeline-left">
+                <div style="display:flex;gap:8px;align-items:center">
+                  <div style="font-weight:700">${it.time}</div>
+                  <div style="font-size:15px">${it.title}</div>
+                </div>
+                <div class="timeline-meta">${it.note}</div>
+              </div>
+              <div>
+                <button class="btn" data-action="toggle" data-id="${it.id}">${it.done ? 'Undo' : 'Done'}</button>
+              </div>
+            </div>
+          `;
+        }
+        el.appendChild(item);
+      });
+
+      if (timelineEditMode) {
+        // Edit listeners
+        qsa('.edit-time', el).forEach(input => {
+          input.onchange = () => {
+            const id = input.dataset.id;
+            const obj = timeline.find(t => t.id === id);
+            if (obj) { obj.time = input.value; saveAll(); }
+          };
+        });
+        qsa('.edit-title', el).forEach(input => {
+          input.onchange = () => {
+            const id = input.dataset.id;
+            const obj = timeline.find(t => t.id === id);
+            if (obj) { obj.title = input.value; saveAll(); }
+          };
+        });
+        qsa('.edit-note', el).forEach(input => {
+          input.onchange = () => {
+            const id = input.dataset.id;
+            const obj = timeline.find(t => t.id === id);
+            if (obj) { obj.note = input.value; saveAll(); }
+          };
+        });
+        qsa('[data-action="del-timeline"]', el).forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.id;
+            timeline = timeline.filter(t => t.id !== id);
+            saveAll();
+            renderTimeline();
+          };
+        });
+      } else {
+        // listeners for normal mode
+        qsa('[data-action="toggle"]', el).forEach(btn => {
+          btn.onclick = (e) => {
+            const id = btn.dataset.id;
+            const obj = timeline.find(t => t.id === id);
+            if (obj) { obj.done = !obj.done; saveAll(); renderTimeline(); }
+          };
+        });
+      }
+    }
+
+    /* ---------- TODOs (with localStorage) ---------- */
+    const STORAGE_TASKS = "pf_tasks_v1";
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_TASKS) || "[]");
+
+    function saveAll(){
+      localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks));
+      localStorage.setItem("pf_timeline_v1", JSON.stringify(timeline));
+      localStorage.setItem("pf_workouts_v1", JSON.stringify(workouts));
+    }
+
+    function loadAll(){
+      tasks = JSON.parse(localStorage.getItem(STORAGE_TASKS) || "[]");
+      const tl = JSON.parse(localStorage.getItem("pf_timeline_v1") || "null");
+      if(tl) timeline = tl;
+      const w = JSON.parse(localStorage.getItem("pf_workouts_v1") || "null");
+      if(w) workouts = w;
+    }
+
+    function renderTasks(){
+      tasksContainer.innerHTML = "";
+      if(tasks.length === 0){
+        tasksContainer.innerHTML = '<div class="small-muted">No tasks — add one!</div>';
+      } else {
+        tasks.forEach(t=>{
+          const taskEl = document.createElement("div");
+          taskEl.className = "task";
+          taskEl.innerHTML = `
+            <div class="left">
+              <input type="checkbox" ${t.done ? 'checked' : ''} data-id="${t.id}" />
+              <div>
+                <div class="title" style="${t.done ? 'text-decoration:line-through;opacity:0.6' : ''}">${escapeHtml(t.text)}</div>
+                <div class="small">${t.note || ''}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn" data-action="edit" data-id="${t.id}">Edit</button>
+              <button class="btn" data-action="del" data-id="${t.id}">Delete</button>
+            </div>
+          `;
+          tasksContainer.appendChild(taskEl);
+        });
+
+        // events
+        qsa('input[type="checkbox"]', tasksContainer).forEach(cb=>{
+          cb.onchange = ()=>{
+            const id = cb.dataset.id;
+            const it = tasks.find(x=>x.id===id);
+            if(it) { it.done = cb.checked; saveAll(); renderTasks(); renderTimeline(); }
+          };
+        });
+
+        qsa('[data-action="del"]', tasksContainer).forEach(btn=>{
+          btn.onclick = ()=> {
+            const id = btn.dataset.id;
+            tasks = tasks.filter(x=>x.id!==id);
+            saveAll(); renderTasks();
+            updateTodoCount();
+          };
+        });
+
+        qsa('[data-action="edit"]', tasksContainer).forEach(btn=>{
+          btn.onclick = ()=> {
+            const id = btn.dataset.id;
+            const it = tasks.find(x=>x.id===id);
+            if(!it) return;
+            const newText = prompt("Edit task:", it.text);
+            if(newText !== null){
+              it.text = newText.trim();
+              saveAll();
+              renderTasks();
+            }
+          };
+        });
+      }
+      updateTodoCount();
+    }
+
+    addTaskBtn.onclick = ()=>{
+      const txt = newTaskInput.value.trim();
+      if(!txt) return;
+      tasks.unshift({ id: generateId(), text: txt, note:"", done:false });
+      newTaskInput.value = "";
+      saveAll();
+      renderTasks();
+    };
+
+    clearTasksBtn.onclick = ()=>{
+      if(!confirm("Clear all tasks?")) return;
+      tasks = [];
+      saveAll();
+      renderTasks();
+      updateTodoCount();
+    };
+
+    newTaskBtn.onclick = ()=>{
+      newTaskInput.focus();
+    };
+
+    function updateTodoCount(){
+      todoCount.textContent = tasks.length;
+    }
+
+    /* ---------- WALLPAPER Upload + Persistence ---------- */
+    function loadWallpaper(){
+      const b64 = localStorage.getItem("pf_wallpaper_v1");
+      if(b64){
+        wallpaperImg.src = b64;
+        wallpaperImg.style.display = "block";
+      } else {
+        wallpaperImg.src = "";
+        wallpaperImg.style.display = "none";
+      }
+    }
+
+    wallpaperInput.onchange = async (e)=>{
+      const f = e.target.files[0];
+      if(!f) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        const data = ev.target.result;
+        localStorage.setItem("pf_wallpaper_v1", data);
+        loadWallpaper();
+      };
+      reader.readAsDataURL(f);
+    };
+
+    /* ---------- WORKOUT TRACKER ---------- */
+    const STORAGE_WORKOUTS = "pf_workouts_v1";
+    let workouts = JSON.parse(localStorage.getItem(STORAGE_WORKOUTS) || "[]");
+    // default exercises
+    if(!workouts || workouts.length === 0){
+      workouts = [
+        { id: generateId(), name: "Push Ups", total: 0 },
+        { id: generateId(), name: "Squats", total: 0 }
+      ];
+    }
+
+    function renderExercises(){
+      const el = qs("#exercisesList");
+      el.innerHTML = "";
+      workouts.forEach(w=>{
+        const c = document.createElement("div");
+        c.className = "workout-card";
+        c.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:700">${escapeHtml(w.name)}</div>
+            <div class="small-muted">${w.total} reps</div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+            <input type="number" min="1" value="10" data-id="${w.id}" class="repVal" style="width:84px;padding:6px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)" />
+            <button class="btn" data-action="log" data-id="${w.id}">Log</button>
+            <button class="btn" data-action="rem" data-id="${w.id}">Remove</button>
+          </div>
+        `;
+        el.appendChild(c);
+      });
+
+      qsa('[data-action="log"]', el).forEach(btn=>{
+        btn.onclick = ()=>{
+          const id = btn.dataset.id;
+          const input = btn.parentElement.querySelector('.repVal');
+          const val = Number(input.value) || 0;
+          if(val <= 0) return alert("Enter reps > 0");
+          const ex = workouts.find(x=>x.id===id);
+          ex.total += val;
+          addLog(`${ex.name} — ${val} reps`);
+          saveAll(); renderExercises(); renderLogs();
+        };
+      });
+
+      qsa('[data-action="rem"]', el).forEach(btn=>{
+        btn.onclick = ()=>{
+          const id = btn.dataset.id;
+          if(!confirm("Remove exercise?")) return;
+          workouts = workouts.filter(x=>x.id!==id);
+          saveAll(); renderExercises();
+        };
+      });
+    }
+
+    // Logs
+    let logs = JSON.parse(localStorage.getItem("pf_logs_v1") || "[]");
+    function addLog(text){
+      logs.unshift({ id: generateId(), text, time: new Date().toLocaleString() });
+      localStorage.setItem("pf_logs_v1", JSON.stringify(logs.slice(0,50)));
+    }
+    function renderLogs(){
+      const el = qs("#logsList");
+      if(!logs || logs.length === 0) { el.textContent = "No logs yet."; return; }
+      el.innerHTML = logs.slice(0,10).map(l => `<div style="padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.04);margin-bottom:6px;background:#fff">${escapeHtml(l.text)} <div class="small-muted" style="font-size:11px;margin-top:6px">${escapeHtml(l.time)}</div></div>`).join("");
+    }
+
+    qs("#addExerciseBtn").onclick = ()=>{
+      const name = qs("#exerciseName").value.trim();
+      const reps = Number(qs("#exerciseReps").value) || 0;
+      if(!name) return alert("Add exercise name");
+      const ex = { id: generateId(), name, total: 0 };
+      workouts.unshift(ex);
+      if(reps>0){ ex.total += reps; addLog(`${ex.name} — ${reps} reps`); }
+      qs("#exerciseName").value = ""; qs("#exerciseReps").value = "";
+      saveAll(); renderExercises(); renderLogs();
+    };
+
+    /* ---------- Helpers ---------- */
+    function escapeHtml(str){
+      if(!str) return "";
+      return str.replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#039;" }[m]));
+    }
+
+    /* ---------- Minor features: theme toggle ---------- */
+    const darkToggle = qs("#darkToggle");
+    let dark = localStorage.getItem("pf_dark_v1") === "1";
+    function applyTheme(){
+      if(dark){
+        document.documentElement.style.setProperty('--bg','#0f1724');
+        document.documentElement.style.setProperty('--card','#071029');
+        document.documentElement.style.setProperty('--muted','#9ca3af');
+        document.documentElement.style.setProperty('--accent','#7c3aed');
+        document.documentElement.style.setProperty('--accent-600','#6d28d9');
+      } else {
+        document.documentElement.style.removeProperty('--bg');
+        document.documentElement.style.removeProperty('--card');
+        document.documentElement.style.removeProperty('--muted');
+        document.documentElement.style.removeProperty('--accent');
+        document.documentElement.style.removeProperty('--accent-600');
+      }
+    }
+    darkToggle.onclick = ()=>{
+      dark = !dark;
+      localStorage.setItem("pf_dark_v1", dark ? "1" : "0");
+      applyTheme();
+    };
+    applyTheme();
+
+    /* ---------- Init load ---------- */
+    function init(){
+      loadAll();
+      renderTimeline();
+      renderTasks();
+      renderExercises();
+      renderLogs();
+      loadWallpaper();
+
+      // restore logs from storage
+      logs = JSON.parse(localStorage.getItem("pf_logs_v1") || "[]");
+    }
+    init();
+
+    // Save timeline toggles persistently
+    // (timeline toggles are saved in saveAll already)
+
+    // allow clicking on timeline dot to toggle
+    document.addEventListener('click', function(e){
+      const el = e.target;
+      if(el.classList && el.classList.contains('timeline-dot')){
+        const id = el.dataset.id;
+        const it = timeline.find(t=>t.id===id);
+        if(it){ it.done = !it.done; saveAll(); renderTimeline(); }
+      }
+    });
+
+    // quick keyboard shortcuts
+    document.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
+        e.preventDefault(); newTaskInput.focus();
+      }
+    });
+
+    // Expose a small debug API in console
+    window.__pf = {
+      addTask(txt){ tasks.unshift({id:generateId(),text:txt,done:false}); saveAll(); renderTasks(); },
+      tasks, timeline, workouts, logs
+    };
+  </script>
+</body>
+</html>
